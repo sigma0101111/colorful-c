@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../media/cats/cats.css">
+<style>html, body { background: transparent; }</style>
+<script>
+  // un gatto singolo, usato dentro le altre immagini del brand (via iframe)
+  var q = new URLSearchParams(location.search);
+  window.COLORFUL_CATS_SCALE = Number(q.get('scale') || 0) || undefined;
+  window.COLORFUL_CATS_DEMO = [{ x: Number(q.get('x') || 0.5), state: q.get('state') || 'sit', dir: Number(q.get('dir') || 1), say: q.get('say') || '', purr: q.get('purr') === '1', jumpY: Number(q.get('jump') || 0) }];
+  window.acquireVsCodeApi = function () {
+    return { postMessage: function (m) {
+      if (m.type === 'ready') {
+        setTimeout(function () { window.postMessage({ type: 'init', cats: [{ id: '1', name: q.get('name') || 'Micio', color: q.get('color') || 'arancione' }] }, '*'); }, 10);
+      }
+    } };
+  };
+</script>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="empty" hidden><button id="spawnBtn"></button></div>
+<div id="hint"></div>
+<script src="../media/cats/cats.js"></script>
+</body>
+</html>

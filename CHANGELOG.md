@@ -1,0 +1,22 @@
+# Novità di Colorful C
+
+## 1.0.1
+
+- 🖼️ Le immagini della pagina si vedono anche sul sito del marketplace.
+- 🔗 Collegamento al codice su GitHub, dove puoi anche segnalare problemi e proporre idee.
+
+## 1.0.0
+
+Prima versione, fatta da Manuel Polito.
+
+- 🎨 **Colorful C Studio**: 9 modelli, 12 colori personalizzabili con grassetto e corsivo, anteprima dal vivo cliccabile, tavolozza a sorpresa, modelli personali e tema completo facoltativo.
+- 🌈 **9 temi completi** per VS Code, uno per modello.
+- ▶️ **Compila & Esegui** con F6, con terminale dedicato.
+- 💡 **Errori di gcc e clang spiegati in italiano**, sottolineati sulla riga giusta, con correzione rapida per gli `#include`.
+- ✏️ **Rinomina variabile ovunque** (anche negli altri file del progetto) e **modifica tutte insieme** con il multi-cursore.
+- 🐞 **printf di debug** con il segnaposto giusto per numeri, caratteri, stringhe, array e struct.
+- 📚 **#include mancanti** aggiunti in un click.
+- 🧹 **Sistema indentazione**.
+- 📄 **7 programmi pronti** da cui partire.
+- 📊 **Statistiche** nella barra di stato e vista **Variabili del file**.
+- 🐱 **I gatti di Colorful C**, con gomitolo e reazioni alla compilazione.

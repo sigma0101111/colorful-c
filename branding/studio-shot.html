@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Colorful C Studio (anteprima)</title>
+<link rel="stylesheet" href="../media/studio/studio.css">
+<style>
+  body {
+    --vscode-font-family: "Segoe UI", system-ui, sans-serif;
+    --vscode-editor-font-family: "Cascadia Code", Consolas, monospace;
+    --vscode-editor-background: #1e1e1e;
+    --vscode-editor-foreground: #d4d4d4;
+  }
+</style>
+<script src="_data.js"></script>
+<script>
+  // finta API di VS Code per vedere lo Studio fuori dall'editor
+  window.acquireVsCodeApi = function () {
+    return {
+      getState: function () { return null; },
+      setState: function () {},
+      postMessage: function (m) {
+        if (m.type === 'ready') {
+          setTimeout(function () {
+            var d = window.COLORFUL_DATA;
+            window.postMessage({ type: 'init', categories: d.categories, presets: d.presets, userPresets: [
+              { id: 'user-1', name: 'Il mio stile', description: 'Creato da te', type: 'dark', baseId: 'aurora', ui: d.presets[5].ui,
+                tokens: Object.assign({}, d.presets[5].tokens, { keywords: '#FF6E9C', functions: '#FFE066' }), styles: d.presets[5].styles }
+            ], current: null, version: '1.0.0' }, '*');
+          }, 10);
+        }
+      }
+    };
+  };
+</script>
+</head>
+<body class="vscode-dark">
+<div id="app" data-logo="../media/logo.svg"></div>
+<script src="../media/studio/studio.js"></script>
+</body>
+</html>

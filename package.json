@@ -1,0 +1,548 @@
+{
+  "name": "colorful-c",
+  "displayName": "Colorful C",
+  "description": "Il C a colori: scegli i colori del codice con modelli pronti, Compila & Esegui in un click, errori spiegati in italiano, rinomina tutte le variabili in un colpo e un gatto che ti tiene compagnia. Fatta da Manuel Polito.",
+  "version": "1.0.1",
+  "publisher": "manuelpolito",
+  "author": {
+    "name": "Manuel Polito"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sigma0101111/colorful-c.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sigma0101111/colorful-c/issues"
+  },
+  "homepage": "https://github.com/sigma0101111/colorful-c#readme",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1B1433",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Themes",
+    "Education",
+    "Formatters",
+    "Other"
+  ],
+  "keywords": [
+    "c",
+    "linguaggio c",
+    "colori",
+    "colors",
+    "tema",
+    "theme",
+    "principianti",
+    "beginner",
+    "scuola",
+    "gcc",
+    "compila",
+    "esegui",
+    "run",
+    "rinomina",
+    "rename",
+    "printf",
+    "debug",
+    "include",
+    "gatto",
+    "cat",
+    "italiano"
+  ],
+  "pricing": "Free",
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:c",
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "colorfulC.openStudio",
+        "title": "Apri Colorful C Studio (colori e modelli)",
+        "category": "Colorful C",
+        "icon": "$(paintcan)"
+      },
+      {
+        "command": "colorfulC.compileRun",
+        "title": "Compila & Esegui",
+        "category": "Colorful C",
+        "icon": "$(play)"
+      },
+      {
+        "command": "colorfulC.compileOnly",
+        "title": "Solo compila (controlla gli errori)",
+        "category": "Colorful C",
+        "icon": "$(check)"
+      },
+      {
+        "command": "colorfulC.renameEverywhere",
+        "title": "Rinomina variabile ovunque",
+        "category": "Colorful C",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "colorfulC.editAllOccurrences",
+        "title": "Modifica tutte le occorrenze insieme (multi-cursore)",
+        "category": "Colorful C",
+        "icon": "$(selection)"
+      },
+      {
+        "command": "colorfulC.insertDebugPrintf",
+        "title": "Inserisci printf di debug",
+        "category": "Colorful C",
+        "icon": "$(bug)"
+      },
+      {
+        "command": "colorfulC.removeDebugPrintf",
+        "title": "Rimuovi tutte le printf di debug",
+        "category": "Colorful C",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "colorfulC.addMissingIncludes",
+        "title": "Aggiungi #include mancanti",
+        "category": "Colorful C",
+        "icon": "$(library)"
+      },
+      {
+        "command": "colorfulC.fixIndentation",
+        "title": "Sistema indentazione",
+        "category": "Colorful C",
+        "icon": "$(list-flat)"
+      },
+      {
+        "command": "colorfulC.newFromTemplate",
+        "title": "Nuovo programma C da modello",
+        "category": "Colorful C",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "colorfulC.showStats",
+        "title": "Mostra statistiche del file",
+        "category": "Colorful C",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "colorfulC.spawnCat",
+        "title": "Fai apparire un gatto",
+        "category": "Colorful C",
+        "icon": "$(add)"
+      },
+      {
+        "command": "colorfulC.throwYarn",
+        "title": "Lancia un gomitolo ai gatti",
+        "category": "Colorful C",
+        "icon": "$(record)"
+      },
+      {
+        "command": "colorfulC.removeCats",
+        "title": "Manda a casa tutti i gatti",
+        "category": "Colorful C",
+        "icon": "$(home)"
+      },
+      {
+        "command": "colorfulC.resetColors",
+        "title": "Ripristina i colori originali",
+        "category": "Colorful C",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "colorfulC.variables.refresh",
+        "title": "Aggiorna variabili",
+        "category": "Colorful C",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "colorfulC.variables.rename",
+        "title": "Rinomina ovunque",
+        "category": "Colorful C",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "colorfulC.variables.reveal",
+        "title": "Vai alla dichiarazione",
+        "category": "Colorful C"
+      },
+      {
+        "command": "colorfulC.runAction",
+        "title": "Esegui azione",
+        "category": "Colorful C"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "colorfulC.compileRun",
+        "key": "f6",
+        "when": "editorLangId == c"
+      },
+      {
+        "command": "colorfulC.renameEverywhere",
+        "key": "ctrl+alt+r",
+        "when": "editorTextFocus && editorLangId == c"
+      },
+      {
+        "command": "colorfulC.editAllOccurrences",
+        "key": "ctrl+alt+m",
+        "when": "editorTextFocus && editorLangId == c"
+      },
+      {
+        "command": "colorfulC.insertDebugPrintf",
+        "key": "ctrl+alt+d",
+        "when": "editorTextFocus && editorLangId == c"
+      },
+      {
+        "command": "colorfulC.addMissingIncludes",
+        "key": "ctrl+alt+l",
+        "when": "editorTextFocus && editorLangId == c"
+      },
+      {
+        "command": "colorfulC.fixIndentation",
+        "key": "ctrl+alt+f",
+        "when": "editorTextFocus && editorLangId == c"
+      },
+      {
+        "command": "colorfulC.openStudio",
+        "key": "ctrl+alt+c",
+        "when": "editorLangId == c"
+      },
+      {
+        "command": "colorfulC.spawnCat",
+        "key": "ctrl+alt+g",
+        "when": "editorLangId == c"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "colorfulC.context",
+        "label": "🌈 Colorful C"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "colorfulC.compileRun",
+          "when": "resourceLangId == c",
+          "group": "navigation@1"
+        },
+        {
+          "command": "colorfulC.openStudio",
+          "when": "resourceLangId == c",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "submenu": "colorfulC.context",
+          "when": "editorLangId == c",
+          "group": "0_colorfulC@1"
+        }
+      ],
+      "colorfulC.context": [
+        {
+          "command": "colorfulC.compileRun",
+          "group": "1_run@1"
+        },
+        {
+          "command": "colorfulC.compileOnly",
+          "group": "1_run@2"
+        },
+        {
+          "command": "colorfulC.renameEverywhere",
+          "group": "2_edit@1"
+        },
+        {
+          "command": "colorfulC.editAllOccurrences",
+          "group": "2_edit@2"
+        },
+        {
+          "command": "colorfulC.insertDebugPrintf",
+          "group": "3_debug@1"
+        },
+        {
+          "command": "colorfulC.removeDebugPrintf",
+          "group": "3_debug@2"
+        },
+        {
+          "command": "colorfulC.addMissingIncludes",
+          "group": "4_tidy@1"
+        },
+        {
+          "command": "colorfulC.fixIndentation",
+          "group": "4_tidy@2"
+        },
+        {
+          "command": "colorfulC.openStudio",
+          "group": "5_fun@1"
+        },
+        {
+          "command": "colorfulC.spawnCat",
+          "group": "5_fun@2"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "colorfulC.spawnCat",
+          "when": "view == colorfulC.cats",
+          "group": "navigation@1"
+        },
+        {
+          "command": "colorfulC.throwYarn",
+          "when": "view == colorfulC.cats",
+          "group": "navigation@2"
+        },
+        {
+          "command": "colorfulC.removeCats",
+          "when": "view == colorfulC.cats",
+          "group": "navigation@3"
+        },
+        {
+          "command": "colorfulC.variables.refresh",
+          "when": "view == colorfulC.variables",
+          "group": "navigation"
+        },
+        {
+          "command": "colorfulC.openStudio",
+          "when": "view == colorfulC.actions",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "colorfulC.variables.rename",
+          "when": "view == colorfulC.variables && viewItem == colorfulC.variable",
+          "group": "inline"
+        },
+        {
+          "command": "colorfulC.variables.rename",
+          "when": "view == colorfulC.variables && viewItem == colorfulC.variable",
+          "group": "1_edit"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "colorfulC.variables.rename",
+          "when": "false"
+        },
+        {
+          "command": "colorfulC.variables.reveal",
+          "when": "false"
+        },
+        {
+          "command": "colorfulC.runAction",
+          "when": "false"
+        },
+        {
+          "command": "colorfulC.variables.refresh",
+          "when": "false"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "colorfulC",
+          "title": "Colorful C",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "colorfulC": [
+        {
+          "id": "colorfulC.actions",
+          "name": "Azioni rapide"
+        },
+        {
+          "id": "colorfulC.variables",
+          "name": "Variabili del file"
+        }
+      ],
+      "explorer": [
+        {
+          "type": "webview",
+          "id": "colorfulC.cats",
+          "name": "🐱 Gatti di Colorful C"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "colorfulC.variables",
+        "contents": "Apri un file .c per vedere qui tutte le sue variabili e rinominarle con un click.\n[Nuovo programma C](command:colorfulC.newFromTemplate)"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "colorfulC.start",
+        "title": "Inizia con Colorful C",
+        "description": "Quattro passi per avere il C più bello (e comodo) di sempre.",
+        "steps": [
+          {
+            "id": "colors",
+            "title": "Scegli i tuoi colori",
+            "description": "Apri lo Studio, prova i modelli e personalizza ogni colore del codice.\n[Apri Colorful C Studio](command:colorfulC.openStudio)",
+            "media": {
+              "markdown": "media/walkthrough/colors.md"
+            }
+          },
+          {
+            "id": "run",
+            "title": "Compila & Esegui con F6",
+            "description": "Premi F6 su un file .c: Colorful C compila con gcc e avvia il programma. Gli errori sono spiegati in italiano.\n[Crea un programma di prova](command:colorfulC.newFromTemplate)",
+            "media": {
+              "markdown": "media/walkthrough/run.md"
+            }
+          },
+          {
+            "id": "rename",
+            "title": "Rinomina una variabile ovunque",
+            "description": "Metti il cursore su una variabile e premi Ctrl+Alt+R: cambia nome in tutto il file in un colpo solo.",
+            "media": {
+              "markdown": "media/walkthrough/rename.md"
+            }
+          },
+          {
+            "id": "cat",
+            "title": "Adotta un gatto",
+            "description": "Nella barra Esplora trovi i Gatti di Colorful C. Festeggiano quando il codice compila!\n[Fai apparire un gatto](command:colorfulC.spawnCat)",
+            "media": {
+              "markdown": "media/walkthrough/cat.md"
+            }
+          }
+        ]
+      }
+    ],
+    "configuration": {
+      "title": "Colorful C",
+      "properties": {
+        "colorfulC.openStudioOnStartup": {
+          "type": "string",
+          "enum": [
+            "firstTime",
+            "always",
+            "never"
+          ],
+          "enumDescriptions": [
+            "Apri lo Studio solo la prima volta che usi Colorful C.",
+            "Apri lo Studio ogni volta che apri un file C in una nuova finestra.",
+            "Non aprire mai lo Studio da solo."
+          ],
+          "default": "firstTime",
+          "description": "Quando aprire automaticamente Colorful C Studio, la finestra per scegliere i colori."
+        },
+        "colorfulC.compiler": {
+          "type": "string",
+          "default": "gcc",
+          "description": "Il compilatore da usare per Compila & Esegui (es. gcc, clang o il percorso completo di gcc.exe)."
+        },
+        "colorfulC.compilerFlags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "-Wall",
+            "-g"
+          ],
+          "description": "Opzioni passate al compilatore prima del file .c."
+        },
+        "colorfulC.linkerFlags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "-lm"
+          ],
+          "description": "Opzioni passate dopo il file .c (es. -lm per la libreria matematica)."
+        },
+        "colorfulC.explainErrors": {
+          "type": "boolean",
+          "default": true,
+          "description": "Spiega in italiano gli errori e gli avvisi di gcc."
+        },
+        "colorfulC.showStats": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mostra nella barra di stato funzioni, variabili e righe del file C aperto."
+        },
+        "colorfulC.cats.reactToCompile": {
+          "type": "boolean",
+          "default": true,
+          "description": "I gatti festeggiano quando il programma compila e si preoccupano quando ci sono errori."
+        }
+      }
+    },
+    "themes": [
+      {
+        "label": "Colorful C · Arcobaleno",
+        "uiTheme": "vs-dark",
+        "path": "./themes/colorful-c-arcobaleno-color-theme.json"
+      },
+      {
+        "label": "Colorful C · Neon Notte",
+        "uiTheme": "vs-dark",
+        "path": "./themes/colorful-c-neon-color-theme.json"
+      },
+      {
+        "label": "Colorful C · Tramonto",
+        "uiTheme": "vs-dark",
+        "path": "./themes/colorful-c-tramonto-color-theme.json"
+      },
+      {
+        "label": "Colorful C · Oceano",
+        "uiTheme": "vs-dark",
+        "path": "./themes/colorful-c-oceano-color-theme.json"
+      },
+      {
+        "label": "Colorful C · Foresta",
+        "uiTheme": "vs-dark",
+        "path": "./themes/colorful-c-foresta-color-theme.json"
+      },
+      {
+        "label": "Colorful C · Aurora",
+        "uiTheme": "vs-dark",
+        "path": "./themes/colorful-c-aurora-color-theme.json"
+      },
+      {
+        "label": "Colorful C · Terminale Retrò",
+        "uiTheme": "vs-dark",
+        "path": "./themes/colorful-c-retro-color-theme.json"
+      },
+      {
+        "label": "Colorful C · Caramella",
+        "uiTheme": "vs",
+        "path": "./themes/colorful-c-caramella-color-theme.json"
+      },
+      {
+        "label": "Colorful C · Carta e Inchiostro",
+        "uiTheme": "vs",
+        "path": "./themes/colorful-c-carta-color-theme.json"
+      }
+    ]
+  },
+  "scripts": {
+    "themes": "node scripts/build-themes.js",
+    "compile": "npm run themes && tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node --test out/test/core.test.js",
+    "test:vscode": "npm run compile && node out/integration/runTest.js",
+    "branding": "node scripts/render-branding.js",
+    "package": "npm run compile && vsce package",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^18.19.0",
+    "@types/vscode": "1.85.0",
+    "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^5.6.0"
+  }
+}

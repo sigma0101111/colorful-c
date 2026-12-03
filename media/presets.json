@@ -1,0 +1,99 @@
+{
+  "categories": [
+    { "id": "keywords", "label": "Parole chiave", "example": "if  for  while  return" },
+    { "id": "types", "label": "Tipi", "example": "int  char  float  struct" },
+    { "id": "functions", "label": "Funzioni", "example": "main  printf  somma" },
+    { "id": "variables", "label": "Variabili", "example": "totale  i  nome" },
+    { "id": "strings", "label": "Testi (stringhe)", "example": "\"Ciao!\"  'a'" },
+    { "id": "numbers", "label": "Numeri", "example": "42  3.14  0xFF" },
+    { "id": "comments", "label": "Commenti", "example": "// una nota" },
+    { "id": "preprocessor", "label": "Direttive #", "example": "#include  #define" },
+    { "id": "operators", "label": "Operatori", "example": "+  -  ==  &&  ++" },
+    { "id": "constants", "label": "Costanti e macro", "example": "MAX  NULL  true" },
+    { "id": "format", "label": "Segnaposto printf", "example": "%d  %s  \\n" },
+    { "id": "punctuation", "label": "Parentesi e punteggiatura", "example": "{ } ( ) ;" }
+  ],
+  "presets": [
+    {
+      "id": "arcobaleno",
+      "name": "Arcobaleno",
+      "description": "Il modello firma di Colorful C: ogni parte del codice ha il suo colore.",
+      "type": "dark",
+      "ui": { "bg": "#191426", "bgAlt": "#140F20", "bgDeep": "#0F0B19", "border": "#2A2340", "fg": "#F3EEFF", "fgMuted": "#A49CC4", "accent": "#FF4D8D" },
+      "tokens": { "keywords": "#FF5C8A", "types": "#FF9F45", "functions": "#FFD84D", "variables": "#F3EEFF", "strings": "#3DDC97", "numbers": "#4CC9F0", "comments": "#6E6690", "preprocessor": "#8B7CFF", "operators": "#C77DFF", "constants": "#FF8FD8", "format": "#2EE6D6", "punctuation": "#9B93BD" },
+      "styles": { "keywords": { "bold": true }, "comments": { "italic": true } }
+    },
+    {
+      "id": "neon",
+      "name": "Neon Notte",
+      "description": "Insegne al neon in una notte di pioggia.",
+      "type": "dark",
+      "ui": { "bg": "#0E0B1A", "bgAlt": "#0A0814", "bgDeep": "#07060F", "border": "#221D3D", "fg": "#E8E4FF", "fgMuted": "#8E88B8", "accent": "#00F0FF" },
+      "tokens": { "keywords": "#FF2E97", "types": "#00F0FF", "functions": "#F9F871", "variables": "#E8E4FF", "strings": "#72F1B8", "numbers": "#FF8B39", "comments": "#5A5482", "preprocessor": "#B967FF", "operators": "#FF6AD5", "constants": "#FE4450", "format": "#36F9F6", "punctuation": "#8580AD" },
+      "styles": { "keywords": { "bold": true }, "comments": { "italic": true } }
+    },
+    {
+      "id": "tramonto",
+      "name": "Tramonto",
+      "description": "Colori caldi da fine giornata: corallo, ambra e pesca.",
+      "type": "dark",
+      "ui": { "bg": "#221722", "bgAlt": "#1C121C", "bgDeep": "#160E16", "border": "#362636", "fg": "#FBEAE4", "fgMuted": "#B896A4", "accent": "#FF7A59" },
+      "tokens": { "keywords": "#FF6B6B", "types": "#FFB454", "functions": "#FFD580", "variables": "#FBEAE4", "strings": "#B5E48C", "numbers": "#FF9ECD", "comments": "#8A6E80", "preprocessor": "#D29BFD", "operators": "#FF8E72", "constants": "#FFC6A5", "format": "#7FDBCA", "punctuation": "#B89AAC" },
+      "styles": { "keywords": { "bold": true }, "comments": { "italic": true } }
+    },
+    {
+      "id": "oceano",
+      "name": "Oceano",
+      "description": "Blu profondi e azzurri, rilassante per le sessioni lunghe.",
+      "type": "dark",
+      "ui": { "bg": "#0B1B2E", "bgAlt": "#081626", "bgDeep": "#06111E", "border": "#15304D", "fg": "#DCEBFF", "fgMuted": "#7F9CC0", "accent": "#38BDF8" },
+      "tokens": { "keywords": "#38BDF8", "types": "#5EEAD4", "functions": "#93C5FD", "variables": "#DCEBFF", "strings": "#BEF264", "numbers": "#FDBA74", "comments": "#4F6E91", "preprocessor": "#C4B5FD", "operators": "#67E8F9", "constants": "#FCA5A5", "format": "#F0ABFC", "punctuation": "#7DA2C9" },
+      "styles": { "keywords": { "bold": true }, "comments": { "italic": true } }
+    },
+    {
+      "id": "foresta",
+      "name": "Foresta",
+      "description": "Verde bosco, oro e muschio. Naturale e riposante.",
+      "type": "dark",
+      "ui": { "bg": "#10201A", "bgAlt": "#0C1A15", "bgDeep": "#09140F", "border": "#1D3529", "fg": "#E3F4EA", "fgMuted": "#87A897", "accent": "#8BD450" },
+      "tokens": { "keywords": "#8BD450", "types": "#F4C95D", "functions": "#5ED6B4", "variables": "#E3F4EA", "strings": "#F2A65A", "numbers": "#EE8C8C", "comments": "#5C7F6B", "preprocessor": "#C3A6E0", "operators": "#A8E6CF", "constants": "#FF9F68", "format": "#F9E076", "punctuation": "#8FB5A1" },
+      "styles": { "keywords": { "bold": true }, "comments": { "italic": true } }
+    },
+    {
+      "id": "aurora",
+      "name": "Aurora",
+      "description": "Viola e verde acqua come un'aurora boreale.",
+      "type": "dark",
+      "ui": { "bg": "#15142A", "bgAlt": "#111023", "bgDeep": "#0D0C1C", "border": "#26244A", "fg": "#E9E7FF", "fgMuted": "#8C88B8", "accent": "#64FFDA" },
+      "tokens": { "keywords": "#B388FF", "types": "#64FFDA", "functions": "#82B1FF", "variables": "#E9E7FF", "strings": "#B9F6CA", "numbers": "#FF80AB", "comments": "#67639A", "preprocessor": "#EA80FC", "operators": "#84FFFF", "constants": "#FFD180", "format": "#FFFF8D", "punctuation": "#8F8BC2" },
+      "styles": { "keywords": { "bold": true }, "comments": { "italic": true } }
+    },
+    {
+      "id": "retro",
+      "name": "Terminale Retrò",
+      "description": "Fosfori verdi e ambra, come i computer di una volta.",
+      "type": "dark",
+      "ui": { "bg": "#0A100B", "bgAlt": "#070C08", "bgDeep": "#050906", "border": "#16261A", "fg": "#B8F5C0", "fgMuted": "#5E9466", "accent": "#39FF14" },
+      "tokens": { "keywords": "#39FF14", "types": "#7DFFB2", "functions": "#E4FF7A", "variables": "#B8F5C0", "strings": "#FFD166", "numbers": "#FFB000", "comments": "#3E6B47", "preprocessor": "#00E5FF", "operators": "#9CFF9C", "constants": "#FF9F1C", "format": "#FF6EC7", "punctuation": "#6FAE78" },
+      "styles": { "keywords": { "bold": true }, "comments": { "italic": true } }
+    },
+    {
+      "id": "caramella",
+      "name": "Caramella",
+      "description": "Chiaro e pastello, dolce per gli occhi di giorno.",
+      "type": "light",
+      "ui": { "bg": "#FFF7FB", "bgAlt": "#FCEFF6", "bgDeep": "#F7E4EF", "border": "#EED6E3", "fg": "#4A3B55", "fgMuted": "#9C88A8", "accent": "#E0457B" },
+      "tokens": { "keywords": "#D6336C", "types": "#7C4DFF", "functions": "#0E8FCB", "variables": "#4A3B55", "strings": "#23955F", "numbers": "#E8590C", "comments": "#B4A2BF", "preprocessor": "#AE3EC9", "operators": "#C2255C", "constants": "#C77700", "format": "#0C8599", "punctuation": "#8F7D9B" },
+      "styles": { "keywords": { "bold": true }, "comments": { "italic": true } }
+    },
+    {
+      "id": "carta",
+      "name": "Carta e Inchiostro",
+      "description": "Elegante e chiaro, come un quaderno scritto a penna.",
+      "type": "light",
+      "ui": { "bg": "#FBF8F1", "bgAlt": "#F4EFE4", "bgDeep": "#ECE5D6", "border": "#E2DACA", "fg": "#2B2A28", "fgMuted": "#8A8478", "accent": "#1F4E79" },
+      "tokens": { "keywords": "#1F4E79", "types": "#7B2CBF", "functions": "#0B6E4F", "variables": "#2B2A28", "strings": "#A4161A", "numbers": "#D35400", "comments": "#A39E90", "preprocessor": "#8C5A3C", "operators": "#5C5A55", "constants": "#B8860B", "format": "#C2185B", "punctuation": "#77736A" },
+      "styles": { "keywords": { "bold": true }, "comments": { "italic": true } }
+    }
+  ]
+}

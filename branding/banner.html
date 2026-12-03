@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="brand.css">
+<style>
+  .wrap { position: relative; display: grid; grid-template-columns: 560px 1fr; gap: 40px; height: 100%; padding: 64px 64px 56px 72px; align-items: center; }
+  .logo { width: 128px; height: 128px; filter: drop-shadow(0 14px 34px rgba(255, 77, 141, 0.45)); }
+  h1 { margin: 18px 0 6px; font-size: 92px; line-height: 0.95; font-weight: 900; letter-spacing: -0.045em; }
+  .tag { margin: 10px 0 0; font-size: 27px; color: var(--text); font-weight: 600; letter-spacing: -0.01em; }
+  .tag b { color: var(--yellow); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .chip { padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); font-size: 15.5px; font-weight: 600; }
+  .by { margin-top: 30px; font-size: 16px; color: var(--muted); }
+  .by b { color: var(--text); }
+  .stage { position: relative; height: 100%; display: flex; align-items: center; }
+  .tilt { position: relative; width: 100%; transform: perspective(1400px) rotateY(-9deg) rotateX(3deg); transform-origin: left center; }
+  .cat { position: absolute; border: 0; background: transparent; width: 240px; height: 170px; top: -160px; right: 40px; }
+  .rain { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--rainbow); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <img class="logo" src="../media/logo.svg" alt="">
+    <h1><span class="grad">Colorful C</span></h1>
+    <p class="tag">Il linguaggio C, <b>a colori</b>. Facile per chi impara.</p>
+    <div class="chips">
+      <span class="chip">🎨 9 temi + colori su misura</span>
+      <span class="chip">▶️ Compila &amp; Esegui con F6</span>
+      <span class="chip">💡 Errori spiegati in italiano</span>
+      <span class="chip">✏️ Rinomina ovunque</span>
+      <span class="chip">🐱 Gatti!</span>
+    </div>
+    <div class="by">Fatta da <b>Manuel Polito</b></div>
+  </div>
+  <div class="stage">
+   <div class="tilt">
+    <iframe class="cat" src="cat-sprite.html?state=sit&amp;dir=-1&amp;color=arancione&amp;x=0.5&amp;scale=2.3"></iframe>
+    <div class="win">
+      <div class="bar"><i></i><i></i><i></i><span class="tab">ciao.c</span></div>
+<pre><span class="ln">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</span><code><span class="p">#include</span> <span class="s">&lt;stdio.h&gt;</span>
+<span class="p">#define</span> <span class="m">VOLTE</span> <span class="n">3</span>
+
+<span class="t">int</span> <span class="f">main</span><span class="u">(</span><span class="t">void</span><span class="u">)</span> <span class="u">{</span>
+    <span class="t">char</span> nome<span class="u">[]</span> <span class="o">=</span> <span class="s">"Manuel"</span><span class="u">;</span>
+    <span class="c">// saluta tre volte</span>
+    <span class="k">for</span> <span class="u">(</span><span class="t">int</span> i <span class="o">=</span> <span class="n">1</span><span class="u">;</span> i <span class="o">&lt;=</span> <span class="m">VOLTE</span><span class="u">;</span> i<span class="o">++</span><span class="u">)</span>
+        <span class="f">printf</span><span class="u">(</span><span class="s">"Ciao </span><span class="x">%s</span><span class="s">! </span><span class="x">%d\n</span><span class="s">"</span><span class="u">,</span> nome<span class="u">,</span> i<span class="u">);</span>
+    <span class="k">return</span> <span class="n">0</span><span class="u">;</span>
+<span class="u">}</span></code></pre>
+    </div>
+   </div>
+  </div>
+</div>
+<div class="rain"></div>
+</body>
+</html>

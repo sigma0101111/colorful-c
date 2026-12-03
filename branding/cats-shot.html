@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Gatti di Colorful C (anteprima)</title>
+<link rel="stylesheet" href="../media/cats/cats.css">
+<style>
+  html, body { background: #140F20; color: #E8E4FF; font-family: "Segoe UI", sans-serif; }
+  .frame { position: absolute; inset: 0; }
+  .title {
+    position: absolute; top: 10px; left: 14px; font-size: 11px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #A49CC4; font-weight: 700;
+  }
+  .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.06)); }
+</style>
+<script>
+  window.COLORFUL_CATS_DEMO = [
+    { x: 0.1, state: 'sleep', dir: 1 },
+    { x: 0.27, state: 'sit', dir: 1, say: 'Miao! Sono Printf', name: true },
+    { x: 0.45, state: 'jump', dir: 1, jumpY: 16, say: 'Compilato!' },
+    { x: 0.62, state: 'sit', dir: -1, purr: true, hearts: true },
+    { x: 0.78, state: 'walk', dir: -1 },
+    { x: 0.92, state: 'worried', dir: -1, say: '?' }
+  ];
+  window.acquireVsCodeApi = function () {
+    return {
+      postMessage: function (m) {
+        if (m.type === 'ready') {
+          setTimeout(function () {
+            window.postMessage({ type: 'init', cats: [
+              { id: '1', name: 'Briciola', color: 'grigio' },
+              { id: '2', name: 'Printf', color: 'arancione' },
+              { id: '3', name: 'Pixel', color: 'arcobaleno' },
+              { id: '4', name: 'Luna', color: 'nero' },
+              { id: '5', name: 'Malloc', color: 'calico' },
+              { id: '6', name: 'Romeo', color: 'siamese' }
+            ] }, '*');
+          }, 10);
+        }
+      }
+    };
+  };
+</script>
+</head>
+<body>
+<div class="frame"><div class="title">▾ 🐱 Gatti di Colorful C</div><div class="floor"></div></div>
+<canvas id="stage"></canvas>
+<div id="empty" hidden><p>Nessun gatto</p><button id="spawnBtn">+</button></div>
+<div id="hint"></div>
+<script src="../media/cats/cats.js"></script>
+</body>
+</html>

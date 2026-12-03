@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="brand.css">
+<style>
+  .wrap { position: relative; padding: 52px 60px; }
+  h2 { margin: 0; font-size: 40px; font-weight: 900; letter-spacing: -0.03em; }
+  .sub { margin: 8px 0 32px; color: var(--muted); font-size: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .card {
+    position: relative;
+    padding: 20px 20px 18px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.025));
+    border: 1px solid rgba(255,255,255,0.1);
+    min-height: 168px;
+  }
+  .ico {
+    width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 23px;
+    background: var(--g); box-shadow: 0 8px 20px color-mix(in srgb, var(--g1) 45%, transparent);
+  }
+  .card h3 { margin: 14px 0 6px; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: #cfc8ea; font-size: 14px; line-height: 1.45; }
+  kbd {
+    position: absolute; top: 20px; right: 18px;
+    padding: 4px 9px; border-radius: 8px; font: 700 12px var(--code);
+    background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.16); color: var(--text);
+  }
+  .c1 { --g1: #ff4d8d; --g: linear-gradient(135deg, #ff4d8d, #ff8a3d); }
+  .c2 { --g1: #ff8a3d; --g: linear-gradient(135deg, #ff8a3d, #ffd23f); }
+  .c3 { --g1: #ffd23f; --g: linear-gradient(135deg, #ffd23f, #3ddc97); }
+  .c4 { --g1: #3ddc97; --g: linear-gradient(135deg, #3ddc97, #36c5f0); }
+  .c5 { --g1: #36c5f0; --g: linear-gradient(135deg, #36c5f0, #8b5cf6); }
+  .c6 { --g1: #8b5cf6; --g: linear-gradient(135deg, #8b5cf6, #ff4d8d); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>Tutto quello che serve per <span class="grad">imparare il C</span></h2>
+  <p class="sub">Funzioni a un click e scorciatoie pensate per chi sta iniziando.</p>
+  <div class="grid">
+    <div class="card c1"><kbd>Ctrl+Alt+C</kbd><div class="ico">🎨</div><h3>Colorful C Studio</h3><p>9 modelli pronti, ogni colore personalizzabile, anteprima dal vivo.</p></div>
+    <div class="card c2"><kbd>F6</kbd><div class="ico">▶️</div><h3>Compila &amp; Esegui</h3><p>Un tasto: compila con gcc e avvia il programma nel terminale.</p></div>
+    <div class="card c3"><div class="ico">💡</div><h3>Errori in italiano</h3><p>Gli errori di gcc spiegati in parole semplici, sulla riga giusta.</p></div>
+    <div class="card c4"><kbd>Ctrl+Alt+R</kbd><div class="ico">✏️</div><h3>Rinomina ovunque</h3><p>Cambia nome a una variabile in tutto il file, senza toccare commenti e testi.</p></div>
+    <div class="card c5"><kbd>Ctrl+Alt+M</kbd><div class="ico">⌨️</div><h3>Modifica tutte insieme</h3><p>Un cursore su ogni occorrenza: scrivi una volta, cambia ovunque.</p></div>
+    <div class="card c6"><kbd>Ctrl+Alt+D</kbd><div class="ico">🐞</div><h3>printf di debug</h3><p>Stampa una variabile con il segnaposto giusto: %d, %f, %s, array e struct.</p></div>
+    <div class="card c1"><kbd>Ctrl+Alt+L</kbd><div class="ico">📚</div><h3>#include automatici</h3><p>Usi printf o sqrt? Aggiunge stdio.h e math.h al posto tuo.</p></div>
+    <div class="card c2"><kbd>Ctrl+Alt+F</kbd><div class="ico">🧹</div><h3>Indentazione perfetta</h3><p>Graffe, switch e if senza graffe tornano in ordine in un attimo.</p></div>
+    <div class="card c3"><div class="ico">📊</div><h3>Statistiche</h3><p>Funzioni, variabili e righe del file sempre nella barra in basso.</p></div>
+    <div class="card c4"><div class="ico">🔎</div><h3>Vista Variabili</h3><p>Tutte le variabili del file, con tipo e utilizzi. Click per rinominare.</p></div>
+    <div class="card c5"><div class="ico">📄</div><h3>Programmi pronti</h3><p>7 modelli da cui partire: input, array, funzioni, menu, struct, giochi.</p></div>
+    <div class="card c6"><kbd>Ctrl+Alt+G</kbd><div class="ico">🐱</div><h3>Gatti!</h3><p>Ti fanno compagnia e festeggiano quando il codice compila.</p></div>
+  </div>
+</div>
+</body>
+</html>

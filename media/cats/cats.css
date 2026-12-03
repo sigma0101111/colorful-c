@@ -1,0 +1,55 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: var(--vscode-font-family, "Segoe UI", sans-serif);
+  font-size: 12px;
+  color: var(--vscode-foreground, #ccc);
+  user-select: none;
+}
+#stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 12px;
+}
+#empty[hidden] { display: none; }
+#empty p { margin: 0; opacity: 0.85; }
+#empty button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--vscode-button-background, #ff4d8d);
+  color: var(--vscode-button-foreground, #fff);
+  cursor: pointer;
+  font: inherit;
+}
+#empty button:hover { background: var(--vscode-button-hoverBackground, #ff6aa1); }
+#hint {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+  color: var(--vscode-descriptionForeground, #999);
+}
+body.hover #hint { opacity: 0.8; }
