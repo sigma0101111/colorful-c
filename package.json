@@ -1,8 +1,8 @@
 {
   "name": "colorful-c",
   "displayName": "Colorful C",
-  "description": "Il C a colori: scegli i colori del codice con modelli pronti, Compila & Esegui in un click, errori spiegati in italiano, rinomina tutte le variabili in un colpo e un gatto che ti tiene compagnia. Fatta da Manuel Polito.",
-  "version": "1.0.1",
+  "description": "Il C a colori: scegli i colori del codice, Compila & Esegui in un click, errori spiegati in italiano, i tuoi modelli di codice, prototipi e #include automatici (anche windows.h), rinomina tutte le variabili in un colpo e un gatto che ti tiene compagnia. Fatta da Manuel Polito.",
+  "version": "1.1.0",
   "publisher": "manuelpolito",
   "author": {
     "name": "Manuel Polito"
@@ -50,6 +50,10 @@
     "printf",
     "debug",
     "include",
+    "windows.h",
+    "prototipi",
+    "modelli",
+    "template",
     "gatto",
     "cat",
     "italiano"
@@ -117,10 +121,57 @@
         "icon": "$(list-flat)"
       },
       {
+        "command": "colorfulC.addPrototypes",
+        "title": "Aggiungi i prototipi delle funzioni",
+        "category": "Colorful C",
+        "icon": "$(symbol-method)"
+      },
+      {
         "command": "colorfulC.newFromTemplate",
         "title": "Nuovo programma C da modello",
         "category": "Colorful C",
         "icon": "$(new-file)"
+      },
+      {
+        "command": "colorfulC.createTemplate",
+        "title": "Crea un nuovo modello",
+        "category": "Colorful C",
+        "icon": "$(add)"
+      },
+      {
+        "command": "colorfulC.saveAsTemplate",
+        "title": "Salva questo file come modello",
+        "category": "Colorful C",
+        "icon": "$(save-as)"
+      },
+      {
+        "command": "colorfulC.templates.edit",
+        "title": "Modifica modello",
+        "category": "Colorful C",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "colorfulC.templates.rename",
+        "title": "Rinomina modello",
+        "category": "Colorful C"
+      },
+      {
+        "command": "colorfulC.templates.delete",
+        "title": "Elimina modello",
+        "category": "Colorful C",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "colorfulC.templates.openFolder",
+        "title": "Apri la cartella dei modelli",
+        "category": "Colorful C",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "colorfulC.templates.refresh",
+        "title": "Aggiorna modelli",
+        "category": "Colorful C",
+        "icon": "$(refresh)"
       },
       {
         "command": "colorfulC.showStats",
@@ -207,6 +258,11 @@
         "when": "editorTextFocus && editorLangId == c"
       },
       {
+        "command": "colorfulC.addPrototypes",
+        "key": "ctrl+alt+p",
+        "when": "editorTextFocus && editorLangId == c"
+      },
+      {
         "command": "colorfulC.openStudio",
         "key": "ctrl+alt+c",
         "when": "editorLangId == c"
@@ -273,8 +329,16 @@
           "group": "4_tidy@1"
         },
         {
-          "command": "colorfulC.fixIndentation",
+          "command": "colorfulC.addPrototypes",
           "group": "4_tidy@2"
+        },
+        {
+          "command": "colorfulC.fixIndentation",
+          "group": "4_tidy@3"
+        },
+        {
+          "command": "colorfulC.saveAsTemplate",
+          "group": "4_tidy@4"
         },
         {
           "command": "colorfulC.openStudio",
@@ -310,9 +374,54 @@
           "command": "colorfulC.openStudio",
           "when": "view == colorfulC.actions",
           "group": "navigation"
+        },
+        {
+          "command": "colorfulC.createTemplate",
+          "when": "view == colorfulC.templates",
+          "group": "navigation@1"
+        },
+        {
+          "command": "colorfulC.templates.refresh",
+          "when": "view == colorfulC.templates",
+          "group": "navigation@2"
+        },
+        {
+          "command": "colorfulC.templates.openFolder",
+          "when": "view == colorfulC.templates",
+          "group": "1_folder"
         }
       ],
       "view/item/context": [
+        {
+          "command": "colorfulC.templates.edit",
+          "when": "view == colorfulC.templates && viewItem == colorfulC.template",
+          "group": "inline@1"
+        },
+        {
+          "command": "colorfulC.templates.delete",
+          "when": "view == colorfulC.templates && viewItem == colorfulC.template",
+          "group": "inline@2"
+        },
+        {
+          "command": "colorfulC.newFromTemplate",
+          "when": "view == colorfulC.templates && viewItem == colorfulC.template",
+          "group": "1_use@1"
+        },
+        {
+          "command": "colorfulC.templates.edit",
+          "when": "view == colorfulC.templates && viewItem == colorfulC.template",
+          "group": "2_edit@1"
+        },
+        {
+          "command": "colorfulC.templates.rename",
+          "when": "view == colorfulC.templates && viewItem == colorfulC.template",
+          "group": "2_edit@2"
+        },
+        {
+          "command": "colorfulC.templates.delete",
+          "when": "view == colorfulC.templates && viewItem == colorfulC.template",
+          "group": "3_delete@1"
+        },
         {
           "command": "colorfulC.variables.rename",
           "when": "view == colorfulC.variables && viewItem == colorfulC.variable",
@@ -340,6 +449,14 @@
         {
           "command": "colorfulC.variables.refresh",
           "when": "false"
+        },
+        {
+          "command": "colorfulC.templates.refresh",
+          "when": "false"
+        },
+        {
+          "command": "colorfulC.saveAsTemplate",
+          "when": "editorLangId == c"
         }
       ]
     },
@@ -359,6 +476,10 @@
           "name": "Azioni rapide"
         },
         {
+          "id": "colorfulC.templates",
+          "name": "I miei modelli"
+        },
+        {
           "id": "colorfulC.variables",
           "name": "Variabili del file"
         }
@@ -372,6 +493,10 @@
       ]
     },
     "viewsWelcome": [
+      {
+        "view": "colorfulC.templates",
+        "contents": "Non hai ancora nessun modello.\nUn modello è un programma di partenza tutto tuo: lo crei una volta e lo riusi ogni volta che inizi un esercizio.\n[➕ Crea il tuo primo modello](command:colorfulC.createTemplate)\nPuoi partire da zero oppure dal file .c che hai aperto."
+      },
       {
         "view": "colorfulC.variables",
         "contents": "Apri un file .c per vedere qui tutte le sue variabili e rinominarle con un click.\n[Nuovo programma C](command:colorfulC.newFromTemplate)"
@@ -394,7 +519,7 @@
           {
             "id": "run",
             "title": "Compila & Esegui con F6",
-            "description": "Premi F6 su un file .c: Colorful C compila con gcc e avvia il programma. Gli errori sono spiegati in italiano.\n[Crea un programma di prova](command:colorfulC.newFromTemplate)",
+            "description": "Premi F6 su un file .c: Colorful C compila con gcc e avvia il programma. Gli errori sono spiegati in italiano.\n[Nuovo programma C](command:colorfulC.newFromTemplate)",
             "media": {
               "markdown": "media/walkthrough/run.md"
             }
@@ -405,6 +530,14 @@
             "description": "Metti il cursore su una variabile e premi Ctrl+Alt+R: cambia nome in tutto il file in un colpo solo.",
             "media": {
               "markdown": "media/walkthrough/rename.md"
+            }
+          },
+          {
+            "id": "templates",
+            "title": "Crea i tuoi modelli",
+            "description": "Salva il programma da cui parti sempre (include, main, commento con nome e data) e riusalo con un click.\n[Crea il tuo primo modello](command:colorfulC.createTemplate)",
+            "media": {
+              "markdown": "media/walkthrough/templates.md"
             }
           },
           {
@@ -466,6 +599,11 @@
           "type": "boolean",
           "default": true,
           "description": "Spiega in italiano gli errori e gli avvisi di gcc."
+        },
+        "colorfulC.hoverHelp": {
+          "type": "boolean",
+          "default": true,
+          "description": "Passando col mouse su una funzione della libreria (printf, strcmp, Sleep...), su un segnaposto (%d, %.2f) o su \\n mostra cosa fa, in italiano."
         },
         "colorfulC.showStats": {
           "type": "boolean",

@@ -8,12 +8,14 @@ import { StudioPanel } from './features/studio';
 import { applyColors, ColorState, resetColors } from './features/colorsApply';
 import { Compiler } from './features/compile';
 import {
-  addMissingIncludes, editAllOccurrences, fixIndentation, IncludeQuickFix, insertDebugPrintf, newFromTemplate,
+  addMissingIncludes, addPrototypes, editAllOccurrences, fixIndentation, IncludeQuickFix, insertDebugPrintf,
   removeDebugPrintf, renameEverywhere, RenameArgs
 } from './features/editing';
 import { ActionsProvider, VariablesProvider } from './features/views';
 import { StatusBar } from './features/statusBar';
 import { CatViewProvider } from './features/cats';
+import { CHoverProvider } from './features/hover';
+import { CreateTemplateArgs, TemplateCommands, TemplatesProvider, TemplateStore, UserTemplate } from './features/templates';
 import { VariableGroup } from './core/cparser';
 
 const WELCOMED_KEY = 'colorfulC.welcomed';
@@ -23,6 +25,7 @@ export interface ColorfulCApi {
   compiler: Compiler;
   variables: VariablesProvider;
   statusBar: StatusBar;
+  templates: TemplateStore;
   colors: {
     apply(state: ColorState): Promise<void>;
     reset(): Promise<void>;
@@ -35,8 +38,12 @@ export function activate(ctx: vscode.ExtensionContext): ColorfulCApi {
   const compiler = new Compiler({ onResult: (mood, text) => cats.react(mood, text) });
   const variables = new VariablesProvider();
   const statusBar = new StatusBar();
+  const templates = new TemplateStore(ctx);
+  const tpl = new TemplateCommands(templates);
+  const templatesView = new TemplatesProvider(templates);
 
   const reg = (id: string, fn: (...args: any[]) => unknown) => ctx.subscriptions.push(vscode.commands.registerCommand(id, fn));
+  const asTemplate = (t: unknown): UserTemplate | undefined => (t && typeof t === 'object' && 'uri' in t ? t as UserTemplate : undefined);
 
   reg('colorfulC.openStudio', () => StudioPanel.show(ctx, catalog));
   reg('colorfulC.compileRun', () => compiler.compileAndRun(true));
@@ -47,7 +54,18 @@ export function activate(ctx: vscode.ExtensionContext): ColorfulCApi {
   reg('colorfulC.removeDebugPrintf', () => removeDebugPrintf());
   reg('colorfulC.addMissingIncludes', () => addMissingIncludes());
   reg('colorfulC.fixIndentation', () => fixIndentation());
-  reg('colorfulC.newFromTemplate', (id?: string) => newFromTemplate(typeof id === 'string' ? id : undefined));
+  reg('colorfulC.addPrototypes', () => addPrototypes());
+  reg('colorfulC.newFromTemplate', (t?: string | UserTemplate, fileName?: string) =>
+    tpl.newFromTemplate(typeof t === 'string' ? t : asTemplate(t), typeof fileName === 'string' ? fileName : undefined));
+  reg('colorfulC.createTemplate', (args?: CreateTemplateArgs) => tpl.create(args && typeof args === 'object' && !(args instanceof vscode.Uri) ? args : {}));
+  reg('colorfulC.saveAsTemplate', () => tpl.create({ from: 'file' }));
+  reg('colorfulC.templates.edit', (t?: UserTemplate) => tpl.openForEditing(asTemplate(t)));
+  reg('colorfulC.templates.rename', (t?: UserTemplate) => tpl.rename(asTemplate(t)));
+  reg('colorfulC.templates.delete', (t?: UserTemplate | string, silent?: boolean) => typeof t === 'string'
+    ? templates.find(t).then((found) => (found ? tpl.remove(found, silent === true) : false))
+    : tpl.remove(asTemplate(t)));
+  reg('colorfulC.templates.openFolder', () => tpl.openFolder());
+  reg('colorfulC.templates.refresh', () => templatesView.refresh());
   reg('colorfulC.showStats', () => statusBar.showDetails());
   reg('colorfulC.spawnCat', () => cats.spawn());
   reg('colorfulC.throwYarn', () => cats.throwYarn());
@@ -76,11 +94,14 @@ export function activate(ctx: vscode.ExtensionContext): ColorfulCApi {
 
   ctx.subscriptions.push(
     vscode.window.registerTreeDataProvider('colorfulC.actions', new ActionsProvider()),
+    vscode.window.registerTreeDataProvider('colorfulC.templates', templatesView),
     vscode.window.registerTreeDataProvider('colorfulC.variables', variables),
     vscode.window.registerWebviewViewProvider(CatViewProvider.viewId, cats, { webviewOptions: { retainContextWhenHidden: true } }),
     vscode.languages.registerCodeActionsProvider({ language: 'c' }, new IncludeQuickFix(), { providedCodeActionKinds: IncludeQuickFix.kinds }),
+    vscode.languages.registerHoverProvider({ language: 'c' }, new CHoverProvider()),
     compiler,
     statusBar,
+    templates,
     vscode.window.onDidChangeActiveTextEditor(() => {
       statusBar.update();
       variables.refresh();
@@ -101,6 +122,7 @@ export function activate(ctx: vscode.ExtensionContext): ColorfulCApi {
     compiler,
     variables,
     statusBar,
+    templates,
     colors: {
       apply: (state) => applyColors(ctx, state, catalog.presets),
       reset: () => resetColors(ctx)

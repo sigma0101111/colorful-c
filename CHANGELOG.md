@@ -1,5 +1,14 @@
 # Novità di Colorful C
 
+## 1.1.0
+
+- 📄 **I tuoi modelli**: niente più programmi pronti, i modelli li crei tu. Parti da zero o dal file aperto, usa i segnaposto `{{nome_file}}`, `{{data}}` e `{{cursore}}`, modifica, rinomina ed elimina. Nuova vista **I miei modelli** nella barra di Colorful C.
+- 🪟 **#include di Windows**: `Sleep`, `SetConsoleTextAttribute`, `GetStdHandle`, `HANDLE`, `VK_UP`… aggiungono `<windows.h>`; `getch`/`kbhit` aggiungono `<conio.h>`; `sleep` aggiunge `<unistd.h>`. `<Windows.h>` con la W maiuscola viene riconosciuto.
+- 📝 **Prototipi delle funzioni** con **Ctrl+Alt+P** (e dalla lampadina 💡 quando gcc dice che una funzione non è dichiarata).
+- 🔍 **Spiegazioni al passaggio del mouse** per le funzioni della libreria, i segnaposto di `printf`/`scanf` (`%d`, `%.2f`, `%lf`, `%[^\n]`…) e `\n`, `\t`.
+- 💡 Errori di battitura: *"forse volevi scrivere 'printf'?"*.
+- ▶️ Alla fine del programma vedi il **codice di uscita** (il `return` del `main`).
+
 ## 1.0.1
 
 - 🖼️ Le immagini della pagina si vedono anche sul sito del marketplace.

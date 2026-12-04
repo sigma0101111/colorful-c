@@ -15,5 +15,17 @@ if (src.includes('ERRORE')) {
   process.stderr.write(`${file}:${ln + 1}:1: error: expected ';' before '}' token\n`);
   process.exit(1);
 }
+// funzione usata prima di essere scritta (manca il prototipo) e Sleep senza windows.h
+const firstLine = (re) => lines.findIndex((l) => re.test(l));
+const useLine = firstLine(/[^\w]calcola\s*\(/);
+const defLine = firstLine(/^\s*int\s+calcola\s*\(/);
+const hasProto = lines.some((l) => /^\s*int\s+calcola\s*\(.*\)\s*;/.test(l));
+if (useLine >= 0 && defLine > useLine && !hasProto) {
+  process.stderr.write(`${file}:${useLine + 1}:12: warning: implicit declaration of function 'calcola' [-Wimplicit-function-declaration]\n`);
+}
+const sleepLine = firstLine(/\bSleep\s*\(/);
+if (sleepLine >= 0 && !/#\s*include\s*<windows\.h>/i.test(src)) {
+  process.stderr.write(`${file}:${sleepLine + 1}:5: warning: implicit declaration of function 'Sleep' [-Wimplicit-function-declaration]\n`);
+}
 fs.writeFileSync(out, 'finto eseguibile');
 process.exit(0);

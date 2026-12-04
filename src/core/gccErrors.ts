@@ -84,11 +84,11 @@ const RULES: Rule[] = [
       const h = headerFor(m[1]);
       return h
         ? `La funzione '${m[1]}' si trova in <${h}>: aggiungi #include <${h}> in cima (Ctrl+Alt+L lo fa per te)`
-        : `La funzione '${m[1]}' non è dichiarata: scrivila sopra a chi la usa, oppure aggiungi il suo prototipo in cima al file`;
+        : `La funzione '${m[1]}' non è dichiarata qui: se l'hai scritta più sotto, aggiungi il suo prototipo in cima al file (Ctrl+Alt+P lo fa per te)`;
     },
     code: (m) => {
       const h = headerFor(m[1]);
-      return h ? `include:${h}` : undefined;
+      return h ? `include:${h}` : `prototype:${m[1]}`;
     }
   },
   {
@@ -170,7 +170,11 @@ const RULES: Rule[] = [
   { re: /suggest parentheses around assignment used as truth value/, hint: () => "Dentro la condizione hai scritto = (assegna). Per confrontare si usa ==" },
   { re: new RegExp(`too few arguments to function ${Q}${ID}${Q}`), hint: (m) => `Hai passato troppo pochi valori a '${m[1]}': controlla quanti parametri vuole` },
   { re: new RegExp(`too many arguments to function ${Q}${ID}${Q}`), hint: (m) => `Hai passato troppi valori a '${m[1]}': controlla quanti parametri vuole` },
-  { re: new RegExp(`conflicting types for ${Q}${ID}${Q}`), hint: (m) => `'${m[1]}' è dichiarata in due modi diversi (controlla prototipo e definizione)` },
+  {
+    re: new RegExp(`conflicting types for ${Q}${ID}${Q}`),
+    hint: (m) => `'${m[1]}' è dichiarata in due modi diversi: controlla che prototipo e definizione siano uguali. Se la funzione è scritta sotto a chi la usa, manca il prototipo (Ctrl+Alt+P)`,
+    code: (m) => `prototype:${m[1]}`
+  },
   { re: new RegExp(`redefinition of ${Q}${ID}${Q}|redeclaration of ${Q}${ID}${Q}`), hint: (m) => `'${m[1] ?? m[2]}' è definita due volte: cambia nome a una delle due` },
   { re: /stray ['‘’`"]\\?\d*['‘’`"]? in program|stray .* in program/, hint: () => "C'è un carattere strano nel codice: spesso sono virgolette “ ” copiate da internet, riscrivile con \"" },
   { re: /missing terminating " character/, hint: () => 'Hai aperto una stringa con " ma non l\'hai chiusa' },
@@ -206,11 +210,19 @@ function formatTip(expected: string, got: string): string {
 
 /** Spiegazione in italiano di un messaggio di gcc. */
 export function explain(message: string): { hint: string; code?: string } | undefined {
+  // gcc a volte suggerisce il nome giusto: "...; did you mean 'printf'?"
+  const guess = new RegExp(`did you mean ${Q}([A-Za-z_]\\w*)${Q}`).exec(message)?.[1];
   for (const rule of RULES) {
     const m = rule.re.exec(message);
     if (m) {
-      return { hint: rule.hint(m).trim(), code: rule.code ? rule.code(m) : undefined };
+      const code = rule.code ? rule.code(m) : undefined;
+      if (guess && !code?.startsWith('include:')) {
+        // un errore di battitura: il prototipo non c'entra
+        const name = m.slice(1).find((g) => g && /^[A-Za-z_]\w*$/.test(g)) ?? 'questo nome';
+        return { hint: `'${name}' non esiste: forse volevi scrivere '${guess}'? (attenzione a maiuscole e lettere scambiate)` };
+      }
+      return { hint: rule.hint(m).trim(), code };
     }
   }
-  return undefined;
+  return guess ? { hint: `Forse volevi scrivere '${guess}'?` } : undefined;
 }

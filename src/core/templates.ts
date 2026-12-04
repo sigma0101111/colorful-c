@@ -1,207 +1,88 @@
-export interface CodeTemplate {
-  id: string;
-  label: string;
-  detail: string;
-  fileName: string;
-  code: string;
-}
+/**
+ * I modelli di codice dell'utente: niente modelli pronti, ognuno crea i suoi.
+ * Qui solo la parte "pura": nomi validi, segnaposto, descrizione.
+ */
 
-export const CODE_TEMPLATES: CodeTemplate[] = [
-  {
-    id: 'ciao',
-    label: '$(rocket) Ciao mondo',
-    detail: 'Il primo programma: stampa un messaggio a schermo.',
-    fileName: 'ciao.c',
-    code: `#include <stdio.h>
+/** Il contenuto di partenza di un modello creato "da zero". */
+export const BLANK_TEMPLATE = `#include <stdio.h>
 
 int main(void) {
-    // printf stampa un testo; \\n va a capo
-    printf("Ciao mondo!\\n");
-
-    return 0; // 0 = tutto ok
-}
-`
-  },
-  {
-    id: 'input',
-    label: '$(keyboard) Leggi dalla tastiera',
-    detail: 'Chiede un numero e un nome all\'utente con scanf.',
-    fileName: 'input.c',
-    code: `#include <stdio.h>
-
-int main(void) {
-    int eta;
-    char nome[50];
-
-    printf("Come ti chiami? ");
-    scanf("%49s", nome);          // per le stringhe niente &
-
-    printf("Quanti anni hai? ");
-    scanf("%d", &eta);            // per i numeri serve la &
-
-    printf("Ciao %s, tra 10 anni avrai %d anni!\\n", nome, eta + 10);
+    {{cursore}}
     return 0;
 }
-`
-  },
-  {
-    id: 'array',
-    label: '$(symbol-array) Array e ciclo for',
-    detail: 'Riempie un array, calcola somma, media e massimo.',
-    fileName: 'array.c',
-    code: `#include <stdio.h>
+`;
 
-#define N 5
-
-int main(void) {
-    int voti[N] = {7, 8, 6, 9, 10};
-    int somma = 0;
-    int massimo = voti[0];
-
-    for (int i = 0; i < N; i++) {
-        somma += voti[i];
-        if (voti[i] > massimo) {
-            massimo = voti[i];
-        }
-    }
-
-    float media = (float)somma / N;
-    printf("Somma: %d\\n", somma);
-    printf("Media: %.2f\\n", media);
-    printf("Voto piu' alto: %d\\n", massimo);
-    return 0;
-}
-`
-  },
-  {
-    id: 'funzioni',
-    label: '$(symbol-function) Funzioni',
-    detail: 'Una funzione con parametri e valore di ritorno.',
-    fileName: 'funzioni.c',
-    code: `#include <stdio.h>
-
-// Restituisce il quadrato di un numero
-int quadrato(int n) {
-    return n * n;
-}
-
-// Stampa una riga di asterischi lunga "quanti"
-void stampaRiga(int quanti) {
-    for (int i = 0; i < quanti; i++) {
-        printf("*");
-    }
-    printf("\\n");
-}
-
-int main(void) {
-    for (int x = 1; x <= 5; x++) {
-        printf("%d al quadrato fa %d\\n", x, quadrato(x));
-        stampaRiga(x);
-    }
-    return 0;
-}
-`
-  },
-  {
-    id: 'menu',
-    label: '$(list-selection) Menu con switch',
-    detail: "Un piccolo menu che si ripete finché l'utente non esce.",
-    fileName: 'menu.c',
-    code: `#include <stdio.h>
-
-int main(void) {
-    int scelta;
-    int contatore = 0;
-
-    do {
-        printf("\\n--- MENU ---\\n");
-        printf("1) Aumenta il contatore\\n");
-        printf("2) Mostra il contatore\\n");
-        printf("0) Esci\\n");
-        printf("Scelta: ");
-        scanf("%d", &scelta);
-
-        switch (scelta) {
-            case 1:
-                contatore++;
-                printf("Fatto!\\n");
-                break;
-            case 2:
-                printf("Il contatore vale %d\\n", contatore);
-                break;
-            case 0:
-                printf("Ciao!\\n");
-                break;
-            default:
-                printf("Scelta non valida\\n");
-        }
-    } while (scelta != 0);
-
-    return 0;
-}
-`
-  },
-  {
-    id: 'struct',
-    label: '$(symbol-structure) Struct',
-    detail: 'Raggruppa più dati in un solo tipo (uno studente).',
-    fileName: 'studenti.c',
-    code: `#include <stdio.h>
-
-typedef struct {
-    char nome[30];
-    int eta;
-    float media;
-} Studente;
-
-void stampaStudente(Studente s) {
-    printf("%s, %d anni, media %.1f\\n", s.nome, s.eta, s.media);
-}
-
-int main(void) {
-    Studente classe[3] = {
-        {"Anna", 16, 8.5f},
-        {"Luca", 17, 7.0f},
-        {"Sara", 16, 9.2f}
-    };
-
-    for (int i = 0; i < 3; i++) {
-        stampaStudente(classe[i]);
-    }
-    return 0;
-}
-`
-  },
-  {
-    id: 'random',
-    label: '$(question) Indovina il numero',
-    detail: 'Un gioco con numeri casuali, while e if.',
-    fileName: 'indovina.c',
-    code: `#include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
-
-int main(void) {
-    srand(time(NULL));             // inizializza i numeri casuali
-    int segreto = rand() % 100 + 1;  // numero tra 1 e 100
-    int tentativo = 0;
-    int tentativi = 0;
-
-    printf("Ho pensato un numero tra 1 e 100. Indovina!\\n");
-    while (tentativo != segreto) {
-        printf("Il tuo numero: ");
-        scanf("%d", &tentativo);
-        tentativi++;
-
-        if (tentativo < segreto) {
-            printf("Piu' alto!\\n");
-        } else if (tentativo > segreto) {
-            printf("Piu' basso!\\n");
-        }
-    }
-    printf("Bravo! Indovinato in %d tentativi.\\n", tentativi);
-    return 0;
-}
-`
-  }
+/** Segnaposto che si possono scrivere nei modelli. */
+export const PLACEHOLDERS: { key: string; text: string }[] = [
+  { key: '{{nome_file}}', text: 'il nome del nuovo file (es. esercizio1.c)' },
+  { key: '{{data}}', text: 'la data di oggi (es. 04/12/2026)' },
+  { key: '{{cursore}}', text: 'dove mettere il cursore quando il file si apre' }
 ];
+
+export interface FilledTemplate {
+  code: string;
+  /** offset in cui mettere il cursore, se il modello ha {{cursore}} */
+  cursor?: number;
+}
+
+/** Sostituisce i segnaposto del modello. */
+export function fillTemplate(code: string, vars: { fileName: string; date: Date }): FilledTemplate {
+  const d = vars.date;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const date = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  let out = code
+    .replace(/\{\{\s*nome_file\s*\}\}/g, vars.fileName)
+    .replace(/\{\{\s*data\s*\}\}/g, date);
+  let cursor: number | undefined;
+  const cm = /\{\{\s*cursore\s*\}\}/.exec(out);
+  if (cm) {
+    cursor = cm.index;
+    out = out.slice(0, cm.index) + out.slice(cm.index + cm[0].length);
+  }
+  out = out.replace(/\{\{\s*cursore\s*\}\}/g, '');
+  return { code: out, cursor };
+}
+
+const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
+
+/** Il nome di un modello va bene come nome di file? Restituisce il messaggio d'errore o undefined. */
+export function validateTemplateName(name: string): string | undefined {
+  const n = name.trim();
+  if (!n) { return 'Scrivi un nome per il modello'; }
+  if (n.length > 60) { return 'Nome troppo lungo (massimo 60 caratteri)'; }
+  if (/[<>:"/\\|?*\x00-\x1f]/.test(n)) { return 'Niente di questi caratteri: < > : " / \\ | ? *'; }
+  if (/[. ]$/.test(n)) { return 'Il nome non può finire con un punto o uno spazio'; }
+  if (RESERVED.test(n.replace(/\.c$/i, ''))) { return 'Questo nome è riservato da Windows: scegline un altro'; }
+  return undefined;
+}
+
+/** Nome del file .c proposto per un nuovo programma creato da un modello. */
+export function suggestedFileName(templateName: string): string {
+  const base = templateName
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 40);
+  return `${base || 'programma'}.c`;
+}
+
+/** Una riga di descrizione: il primo commento in cima al modello, se c'e'. */
+export function templateDescription(code: string): string | undefined {
+  const lines = code.split(/\r?\n/);
+  for (const raw of lines) {
+    const t = raw.trim();
+    if (!t) { continue; }
+    const m = /^\/\/+\s*(.*)$/.exec(t) ?? /^\/\*+\s*(.*?)\s*(?:\*\/)?$/.exec(t);
+    if (!m) { return undefined; }
+    const text = m[1]
+      .replace(/\{\{\s*cursore\s*\}\}/g, '')
+      .replace(/\{\{\s*nome_file\s*\}\}/g, '‹nome file›')
+      .replace(/\{\{\s*data\s*\}\}/g, '‹data›')
+      .replace(/\s+/g, ' ')
+      .replace(/[\s\-–—:·]+$/, '')
+      .trim();
+    if (text) { return text.length > 80 ? text.slice(0, 79) + '…' : text; }
+  }
+  return undefined;
+}

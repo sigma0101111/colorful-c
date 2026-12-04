@@ -1,4 +1,4 @@
-import { codeOnly, findFunctions, findVariables, maskCode } from './cparser';
+import { codeOnly, findFunctions, findTypedefNames, findVariables, maskCode } from './cparser';
 
 interface HeaderInfo {
   /** funzioni: contano solo se usate come chiamata, es. printf( */
@@ -53,10 +53,37 @@ export const HEADERS: Record<string, HeaderInfo> = {
   'float.h': {
     functions: [],
     words: ['FLT_MAX', 'FLT_MIN', 'DBL_MAX', 'DBL_MIN', 'FLT_EPSILON', 'DBL_EPSILON']
+  },
+  // Windows: console colorata, pause, tasti, finestre di messaggio...
+  'windows.h': {
+    functions: ['Sleep', 'Beep', 'GetStdHandle', 'SetConsoleTextAttribute', 'SetConsoleCursorPosition',
+      'GetConsoleScreenBufferInfo', 'SetConsoleCursorInfo', 'GetConsoleCursorInfo', 'SetConsoleOutputCP', 'SetConsoleCP',
+      'SetConsoleTitle', 'SetConsoleTitleA', 'SetConsoleTitleW', 'FillConsoleOutputCharacter', 'FillConsoleOutputCharacterA',
+      'FillConsoleOutputAttribute', 'GetTickCount', 'GetTickCount64', 'GetAsyncKeyState', 'GetKeyState',
+      'MessageBox', 'MessageBoxA', 'MessageBoxW', 'GetLocalTime', 'GetSystemTime', 'CreateThread', 'WaitForSingleObject',
+      'CloseHandle', 'ExitProcess', 'GetLastError', 'CreateDirectory', 'CreateDirectoryA', 'GetCurrentDirectory',
+      'GetCurrentDirectoryA', 'QueryPerformanceCounter', 'QueryPerformanceFrequency', 'ShellExecute', 'ShellExecuteA'],
+    words: ['HANDLE', 'DWORD', 'HWND', 'COORD', 'SYSTEMTIME', 'LARGE_INTEGER', 'CONSOLE_SCREEN_BUFFER_INFO',
+      'CONSOLE_CURSOR_INFO', 'STD_OUTPUT_HANDLE', 'STD_INPUT_HANDLE', 'STD_ERROR_HANDLE', 'INVALID_HANDLE_VALUE',
+      'FOREGROUND_RED', 'FOREGROUND_GREEN', 'FOREGROUND_BLUE', 'FOREGROUND_INTENSITY',
+      'BACKGROUND_RED', 'BACKGROUND_GREEN', 'BACKGROUND_BLUE', 'BACKGROUND_INTENSITY', 'CP_UTF8', 'INFINITE',
+      'MB_OK', 'MB_OKCANCEL', 'MB_YESNO', 'MB_ICONINFORMATION', 'MB_ICONWARNING', 'MB_ICONERROR', 'MB_ICONQUESTION',
+      'IDOK', 'IDYES', 'IDNO', 'IDCANCEL', 'VK_UP', 'VK_DOWN', 'VK_LEFT', 'VK_RIGHT', 'VK_ESCAPE', 'VK_SPACE',
+      'VK_RETURN', 'VK_SHIFT', 'VK_CONTROL']
+  },
+  // Windows (MinGW): tasti premuti senza Invio
+  'conio.h': {
+    functions: ['getch', 'getche', 'kbhit', '_getch', '_getche', '_kbhit', 'putch', '_putch'],
+    words: []
+  },
+  // POSIX (Linux, macOS, e anche MinGW): sleep in secondi
+  'unistd.h': {
+    functions: ['sleep', 'usleep', 'getpid', 'access', 'isatty'],
+    words: []
   }
 };
 
-/** In quale header si trova una funzione o costante della libreria standard. */
+/** In quale header si trova una funzione o costante della libreria standard (o di Windows). */
 export function headerFor(symbol: string): string | undefined {
   for (const [header, info] of Object.entries(HEADERS)) {
     if (info.functions.includes(symbol) || info.words.includes(symbol)) { return header; }
@@ -64,12 +91,25 @@ export function headerFor(symbol: string): string | undefined {
   return undefined;
 }
 
+/**
+ * Gli header gia' inclusi, normalizzati in minuscolo con le barre dritte:
+ * su Windows <Windows.h> e <windows.h> sono lo stesso file.
+ */
 export function existingIncludes(src: string): Set<string> {
   const set = new Set<string>();
   const re = /^[ \t]*#[ \t]*include[ \t]*[<"]([^>"\n]+)[>"]/gm;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(src)) !== null) { set.add(m[1].trim()); }
+  while ((m = re.exec(src)) !== null) { set.add(normalizeHeader(m[1])); }
   return set;
+}
+
+export function normalizeHeader(h: string): string {
+  return h.trim().replace(/\\/g, '/').toLowerCase();
+}
+
+/** Vero se il sorgente include gia' `header` (senza badare a maiuscole e virgolette). */
+export function hasInclude(src: string, header: string): boolean {
+  return existingIncludes(src).has(normalizeHeader(header));
 }
 
 export interface MissingInclude {
@@ -85,7 +125,8 @@ export function findMissingIncludes(src: string): MissingInclude[] {
   // nomi definiti dall'utente: non vanno confusi con la libreria
   const own = new Set<string>([
     ...findFunctions(code).map((f) => f.name),
-    ...findVariables(code).map((v) => v.name)
+    ...findVariables(code).map((v) => v.name),
+    ...findTypedefNames(code)
   ]);
   const defineRe = /^[ \t]*#[ \t]*define[ \t]+([A-Za-z_]\w*)/gm;
   let d: RegExpExecArray | null;

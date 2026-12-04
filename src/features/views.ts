@@ -16,8 +16,10 @@ const ACTIONS: ActionDef[] = [
   { label: 'printf di debug', command: 'colorfulC.insertDebugPrintf', icon: 'bug', keys: 'Ctrl+Alt+D', tooltip: 'Stampa il valore della variabile sotto il cursore, col formato giusto' },
   { label: 'Togli printf di debug', command: 'colorfulC.removeDebugPrintf', icon: 'trash', tooltip: 'Cancella tutte le righe marcate // [debug]' },
   { label: 'Aggiungi #include mancanti', command: 'colorfulC.addMissingIncludes', icon: 'library', keys: 'Ctrl+Alt+L', tooltip: 'Aggiunge stdio.h, math.h... se usi le loro funzioni' },
+  { label: 'Aggiungi prototipi', command: 'colorfulC.addPrototypes', icon: 'symbol-method', keys: 'Ctrl+Alt+P', tooltip: 'Scrive in cima i prototipi delle funzioni, così puoi metterle anche sotto il main' },
   { label: 'Sistema indentazione', command: 'colorfulC.fixIndentation', icon: 'list-flat', keys: 'Ctrl+Alt+F', tooltip: 'Rimette in ordine i rientri del codice' },
-  { label: 'Nuovo programma da modello', command: 'colorfulC.newFromTemplate', icon: 'new-file', tooltip: 'Crea un file .c già pronto da cui partire' },
+  { label: 'Nuovo programma da modello', command: 'colorfulC.newFromTemplate', icon: 'new-file', tooltip: 'Crea un file .c partendo da uno dei tuoi modelli' },
+  { label: 'Salva come modello', command: 'colorfulC.saveAsTemplate', icon: 'save-as', tooltip: 'Salva il file aperto come modello, da riusare quando vuoi' },
   { label: 'Statistiche del file', command: 'colorfulC.showStats', icon: 'graph', tooltip: 'Funzioni, variabili e righe del file' },
   { label: 'Colori e modelli (Studio)', command: 'colorfulC.openStudio', icon: 'paintcan', keys: 'Ctrl+Alt+C', tooltip: 'Apri Colorful C Studio' },
   { label: 'Fai apparire un gatto', command: 'colorfulC.spawnCat', icon: 'heart', keys: 'Ctrl+Alt+G', tooltip: 'Un nuovo gatto nella barra Esplora' }

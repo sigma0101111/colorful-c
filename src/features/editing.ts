@@ -1,12 +1,11 @@
 import * as vscode from 'vscode';
-import * as path from 'path';
 import {
   C_KEYWORDS, codeOnly, declarationAt, findOccurrences, findVariables, isCodeAt, isIdentifier, maskCode, wordAt
 } from '../core/cparser';
-import { HEADERS, findMissingIncludes, includeInsertLine } from '../core/includes';
+import { HEADERS, findMissingIncludes, hasInclude, includeInsertLine } from '../core/includes';
 import { reindent } from '../core/indent';
 import { buildDebugPrintf, buildManualPrintf, debugLines } from '../core/printfDebug';
-import { CODE_TEMPLATES } from '../core/templates';
+import { planPrototypes } from '../core/prototypes';
 
 const STD_NAMES = new Set(Object.values(HEADERS).flatMap((h) => [...h.functions, ...h.words]));
 
@@ -290,7 +289,7 @@ export async function addMissingIncludes(doc?: vscode.TextDocument, onlyHeader?:
   if (!target) { return []; }
   const src = target.getText();
   let headers = findMissingIncludes(src).map((m) => m.header);
-  if (onlyHeader) { headers = headers.includes(onlyHeader) || !src.includes(`<${onlyHeader}>`) ? [onlyHeader] : []; }
+  if (onlyHeader) { headers = hasInclude(src, onlyHeader) ? [] : [onlyHeader]; }
   if (!headers.length) {
     if (!quiet) { void vscode.window.showInformationMessage('✅ Tutti gli #include necessari ci sono già.'); }
     return [];
@@ -308,27 +307,41 @@ export async function addMissingIncludes(doc?: vscode.TextDocument, onlyHeader?:
   return headers;
 }
 
-/** Correzione rapida (lampadina) sugli errori "manca #include". */
+/** Correzione rapida (lampadina) sugli errori "manca #include" e "manca il prototipo". */
 export class IncludeQuickFix implements vscode.CodeActionProvider {
   static readonly kinds = [vscode.CodeActionKind.QuickFix];
 
   provideCodeActions(doc: vscode.TextDocument, _range: vscode.Range, ctx: vscode.CodeActionContext): vscode.CodeAction[] {
     const actions: vscode.CodeAction[] = [];
     const seen = new Set<string>();
+    const src = doc.getText();
+    const eol = doc.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
     for (const d of ctx.diagnostics) {
       const code = typeof d.code === 'string' ? d.code : undefined;
-      if (d.source !== 'Colorful C' || !code?.startsWith('include:')) { continue; }
-      const header = code.slice('include:'.length);
-      if (seen.has(header)) { continue; }
-      seen.add(header);
-      const action = new vscode.CodeAction(`Aggiungi #include <${header}>`, vscode.CodeActionKind.QuickFix);
-      action.diagnostics = [d];
-      action.isPreferred = true;
-      const edit = new vscode.WorkspaceEdit();
-      const eol = doc.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
-      edit.insert(doc.uri, new vscode.Position(includeInsertLine(doc.getText()), 0), `#include <${header}>${eol}`);
-      action.edit = edit;
-      actions.push(action);
+      if (d.source !== 'Colorful C' || !code || seen.has(code)) { continue; }
+      seen.add(code);
+      if (code.startsWith('include:')) {
+        const header = code.slice('include:'.length);
+        if (hasInclude(src, header)) { continue; }
+        const action = new vscode.CodeAction(`Aggiungi #include <${header}>`, vscode.CodeActionKind.QuickFix);
+        action.diagnostics = [d];
+        action.isPreferred = true;
+        const edit = new vscode.WorkspaceEdit();
+        edit.insert(doc.uri, new vscode.Position(includeInsertLine(src), 0), `#include <${header}>${eol}`);
+        action.edit = edit;
+        actions.push(action);
+      } else if (code.startsWith('prototype:')) {
+        const name = code.slice('prototype:'.length);
+        const plan = planPrototypes(src, [name], eol);
+        if (!plan) { continue; }
+        const action = new vscode.CodeAction(`Aggiungi il prototipo di ${name} in cima`, vscode.CodeActionKind.QuickFix);
+        action.diagnostics = [d];
+        action.isPreferred = true;
+        const edit = new vscode.WorkspaceEdit();
+        edit.insert(doc.uri, new vscode.Position(plan.line, 0), plan.text);
+        action.edit = edit;
+        actions.push(action);
+      }
     }
     return actions;
   }
@@ -353,52 +366,32 @@ export async function fixIndentation(): Promise<boolean> {
   return true;
 }
 
-// ------------------------------------------------------------------ nuovo file da modello
+// ------------------------------------------------------------------ prototipi delle funzioni
 
-export async function newFromTemplate(templateId?: string): Promise<vscode.TextEditor | undefined> {
-  let tpl = CODE_TEMPLATES.find((t) => t.id === templateId);
-  if (!tpl) {
-    const pick = await vscode.window.showQuickPick(
-      CODE_TEMPLATES.map((t) => ({ label: t.label, detail: t.detail, t })),
-      { title: 'Nuovo programma C', placeHolder: 'Da quale modello parto?', matchOnDetail: true }
+/** Aggiunge in cima i prototipi delle funzioni che non ce l'hanno. Restituisce i nomi. */
+export async function addPrototypes(doc?: vscode.TextDocument, only?: string[], quiet = false): Promise<string[]> {
+  const target = doc ?? cEditor()?.document;
+  if (!target) { return []; }
+  const eol = target.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
+  const plan = planPrototypes(target.getText(), only, eol);
+  if (!plan) {
+    if (!quiet) { void vscode.window.showInformationMessage('✅ Tutte le funzioni hanno già il loro prototipo.'); }
+    return [];
+  }
+  const edit = new vscode.WorkspaceEdit();
+  edit.insert(target.uri, new vscode.Position(plan.line, 0), plan.text);
+  await vscode.workspace.applyEdit(edit);
+  const editor = vscode.window.visibleTextEditors.find((e) => e.document === target);
+  if (editor) {
+    const firstLine = plan.line + (plan.text.startsWith(eol) ? 1 : 0);
+    const lines = plan.text.split(eol).filter((l) => l.trim()).length;
+    flash(editor, [new vscode.Range(firstLine, 0, firstLine + lines - 1, 999)]);
+  }
+  if (!quiet) {
+    const names = plan.prototypes.map((p) => p.name);
+    void vscode.window.showInformationMessage(
+      `📝 Aggiunt${names.length === 1 ? 'o il prototipo' : 'i i prototipi'} di ${names.join(', ')}. Ora puoi scrivere le funzioni anche sotto il main.`
     );
-    if (!pick) { return undefined; }
-    tpl = pick.t;
   }
-  const folder = vscode.window.activeTextEditor && !vscode.window.activeTextEditor.document.isUntitled
-    ? vscode.Uri.file(path.dirname(vscode.window.activeTextEditor.document.uri.fsPath))
-    : vscode.workspace.workspaceFolders?.[0]?.uri;
-  if (!folder) {
-    const doc = await vscode.workspace.openTextDocument({ language: 'c', content: tpl.code });
-    return vscode.window.showTextDocument(doc);
-  }
-  let name = tpl.fileName;
-  if (!templateId) {
-    const input = await vscode.window.showInputBox({
-      title: 'Nome del nuovo file',
-      value: tpl.fileName,
-      valueSelection: [0, tpl.fileName.length - 2],
-      validateInput: (v) => (/^[\w\-. ]+\.c$/.test(v.trim()) ? undefined : 'Il nome deve finire con .c (es. esercizio1.c)')
-    });
-    if (!input) { return undefined; }
-    name = input.trim();
-  }
-  let uri = vscode.Uri.joinPath(folder, name);
-  for (let i = 2; await exists(uri); i++) {
-    uri = vscode.Uri.joinPath(folder, name.replace(/\.c$/, `${i}.c`));
-  }
-  await vscode.workspace.fs.writeFile(uri, Buffer.from(tpl.code, 'utf8'));
-  const doc = await vscode.workspace.openTextDocument(uri);
-  const ed = await vscode.window.showTextDocument(doc);
-  vscode.window.setStatusBarMessage('$(play) Premi F6 per compilare ed eseguire!', 8000);
-  return ed;
-}
-
-async function exists(uri: vscode.Uri): Promise<boolean> {
-  try {
-    await vscode.workspace.fs.stat(uri);
-    return true;
-  } catch {
-    return false;
-  }
+  return plan.prototypes.map((p) => p.name);
 }

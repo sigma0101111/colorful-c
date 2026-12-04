@@ -116,6 +116,41 @@ export async function run(): Promise<void> {
     assert.ok(editor.document.getText().startsWith('#include <stdio.h>\n#include <math.h>\n\nint main'));
   });
 
+  await test('#include di Windows (windows.h anche con la W maiuscola)', async () => {
+    const body = 'int main(void) {\n    HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);\n    SetConsoleTextAttribute(h, 10);\n    Sleep(100);\n    return 0;\n}\n';
+    const editor = await openC('windows.c', `#include <stdio.h>\n\n${body}`);
+    const added = await vscode.commands.executeCommand<string[]>('colorfulC.addMissingIncludes');
+    assert.deepStrictEqual(added, ['windows.h']);
+    assert.ok(editor.document.getText().startsWith('#include <stdio.h>\n#include <windows.h>\n\nint main'));
+    await openC('windows2.c', `#include <Windows.h>\n\n${body}`);
+    const again = await vscode.commands.executeCommand<string[]>('colorfulC.addMissingIncludes');
+    assert.deepStrictEqual(again, []);
+  });
+
+  await test('aggiunge i prototipi delle funzioni', async () => {
+    const editor = await openC('prototipi.c', '#include <stdio.h>\n\nint main(void) {\n    printf("%d\\n", calcola(2));\n    return 0;\n}\n\nint calcola(int x) {\n    return x * 2;\n}\n');
+    const added = await vscode.commands.executeCommand<string[]>('colorfulC.addPrototypes');
+    assert.deepStrictEqual(added, ['calcola']);
+    assert.ok(editor.document.getText().startsWith('#include <stdio.h>\n\n// Prototipi delle funzioni\nint calcola(int x);\n\nint main(void) {'), editor.document.getText());
+    const again = await vscode.commands.executeCommand<string[]>('colorfulC.addPrototypes');
+    assert.deepStrictEqual(again, []);
+  });
+
+  await test('spiegazioni al passaggio del mouse', async () => {
+    const editor = await openC('hover.c', '#include <stdio.h>\n\nint main(void) {\n    double m = 2.5;\n    printf("Media: %.2f\\n", m);\n    double r = sqrt(m);\n    return 0;\n}\n');
+    const hoverText = async (needle: string, delta = 0) => {
+      const pos = editor.document.positionAt(editor.document.getText().indexOf(needle) + delta);
+      const hovers = await vscode.commands.executeCommand<vscode.Hover[]>('vscode.executeHoverProvider', editor.document.uri, pos);
+      return hovers.flatMap((h) => h.contents.map((c) => (typeof c === 'string' ? c : (c as vscode.MarkdownString).value))).join('\n');
+    };
+    assert.match(await hoverText('%.2f', 1), /2\*\* cifre dopo la virgola/);
+    assert.match(await hoverText('\\n', 1), /a capo/);
+    const sq = await hoverText('sqrt');
+    assert.match(sq, /Radice quadrata/);
+    assert.match(sq, /Manca `#include <math\.h>`/);
+    assert.match(await hoverText('printf'), /Stampa sullo schermo/);
+  });
+
   await test('sistema l\'indentazione', async () => {
     const editor = await openC('indent.c', 'int main(void) {\nint x = 1;\nif (x) {\nx++;\n}\nreturn 0;\n}\n');
     await vscode.commands.executeCommand('colorfulC.fixIndentation');
@@ -132,11 +167,30 @@ export async function run(): Promise<void> {
     assert.deepStrictEqual(names, ['n', 'totale', 'i', 'media']);
   });
 
-  await test('nuovo programma da modello', async () => {
-    const ed = await vscode.commands.executeCommand<vscode.TextEditor>('colorfulC.newFromTemplate', 'array');
+  await test('modelli: all\'inizio zero, poi creati dall\'utente', async () => {
+    assert.strictEqual((await api.templates.list()).length, 0, 'nessun modello pronto');
+    const tpl = '// Esercizio {{nome_file}} del {{data}}\n#include <stdio.h>\n\nint main(void) {\n    {{cursore}}\n    return 0;\n}\n';
+    await vscode.commands.executeCommand('colorfulC.createTemplate', { name: 'Esercizio base', code: tpl, silent: true });
+    const list = await api.templates.list();
+    assert.deepStrictEqual(list.map((t) => t.name), ['Esercizio base']);
+    assert.strictEqual(list[0].description, 'Esercizio ‹nome file› del ‹data›');
+
+    await openC('dafile.c', SRC);
+    await vscode.commands.executeCommand('colorfulC.createTemplate', { name: 'Dal file', from: 'file', silent: true });
+    const fromFile = (await api.templates.list()).find((t) => t.name === 'Dal file')!;
+    assert.strictEqual(await api.templates.read(fromFile.uri), SRC);
+
+    const ed = await vscode.commands.executeCommand<vscode.TextEditor>('colorfulC.newFromTemplate', 'Esercizio base', 'es1.c');
     assert.ok(ed);
-    assert.strictEqual(path.basename(ed!.document.uri.fsPath), 'array.c');
-    assert.ok(ed!.document.getText().includes('int voti[N]'));
+    assert.strictEqual(path.basename(ed!.document.uri.fsPath), 'es1.c');
+    const text = ed!.document.getText();
+    assert.match(text, /^\/\/ Esercizio es1\.c del \d\d\/\d\d\/\d{4}\n#include <stdio\.h>/);
+    assert.ok(!text.includes('{{'), 'segnaposto sostituiti');
+    assert.deepStrictEqual([ed!.selection.active.line, ed!.selection.active.character], [4, 4], 'cursore al posto di {{cursore}}');
+
+    assert.strictEqual(await vscode.commands.executeCommand('colorfulC.templates.delete', 'Esercizio base', true), true);
+    assert.strictEqual(await vscode.commands.executeCommand('colorfulC.templates.delete', 'Dal file', true), true);
+    assert.strictEqual((await api.templates.list()).length, 0);
   });
 
   await test('Compila & Esegui: errori spiegati in italiano', async () => {
@@ -155,6 +209,23 @@ export async function run(): Promise<void> {
     assert.ok(printf, 'manca il codice per la correzione rapida');
     const fixes = await vscode.commands.executeCommand<vscode.CodeAction[]>('vscode.executeCodeActionProvider', editor.document.uri, printf!.range);
     assert.ok(fixes.some((f) => f.title === 'Aggiungi #include <stdio.h>'));
+  });
+
+  await test('correzioni rapide: prototipo mancante e windows.h', async () => {
+    const editor = await openC('rapide.c', '#include <stdio.h>\n\nint main(void) {\n    Sleep(10);\n    return calcola(3);\n}\n\nint calcola(int x) {\n    return x;\n}\n');
+    const ok = await api.compiler.compileAndRun(false);
+    assert.strictEqual(ok, true, 'solo avvisi: compila lo stesso');
+    const diags = vscode.languages.getDiagnostics(editor.document.uri);
+    const proto = diags.find((d) => d.code === 'prototype:calcola');
+    const sleepD = diags.find((d) => d.code === 'include:windows.h');
+    assert.ok(proto && sleepD, JSON.stringify(diags.map((d) => [d.code, d.message])));
+    const fixes2 = await vscode.commands.executeCommand<vscode.CodeAction[]>('vscode.executeCodeActionProvider', editor.document.uri, sleepD!.range);
+    assert.ok(fixes2.some((f) => f.title === 'Aggiungi #include <windows.h>'), JSON.stringify(fixes2.map((f) => f.title)));
+    const fixes = await vscode.commands.executeCommand<vscode.CodeAction[]>('vscode.executeCodeActionProvider', editor.document.uri, proto!.range);
+    const fix = fixes.find((f) => f.title === 'Aggiungi il prototipo di calcola in cima');
+    assert.ok(fix && fix.edit, JSON.stringify(fixes.map((f) => f.title)));
+    await vscode.workspace.applyEdit(fix!.edit!);
+    assert.ok(editor.document.getText().includes('// Prototipi delle funzioni\nint calcola(int x);\n'));
   });
 
   await test('Compila & Esegui: successo apre il terminale', async () => {

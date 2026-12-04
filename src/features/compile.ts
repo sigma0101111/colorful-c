@@ -188,8 +188,12 @@ export class Compiler implements vscode.Disposable {
     let command: string;
     if (isWin) {
       options.shellPath = process.env.ComSpec || 'cmd.exe';
-      options.shellArgs = ['/K', 'chcp 65001 >nul'];
-      command = `cls & "${exe}" & echo. & echo ---- Programma terminato ----`;
+      // /V:ON: !errorlevel! viene letto dopo che il programma e' finito (il valore del return del main)
+      const delayed = !exe.includes('!');
+      options.shellArgs = delayed ? ['/V:ON', '/K', 'chcp 65001 >nul'] : ['/K', 'chcp 65001 >nul'];
+      command = delayed
+        ? `cls & "${exe}" & echo. & echo ---- Programma terminato (codice !errorlevel!) ----`
+        : `cls & "${exe}" & echo. & echo ---- Programma terminato ----`;
     } else {
       if (fs.existsSync('/bin/bash')) { options.shellPath = '/bin/bash'; }
       command = `clear; "${exe}"; echo; echo "---- Programma terminato (codice $?) ----"`;
